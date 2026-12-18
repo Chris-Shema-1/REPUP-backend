@@ -1,8 +1,9 @@
 from functools import lru_cache
 from typing import List
+from typing_extensions import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -17,7 +18,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
-    ALLOWED_ORIGINS: List[str] = Field(default_factory=lambda: ["*"])
+    ALLOWED_ORIGINS: Annotated[List[str], NoDecode] = Field(default_factory=lambda: ["*"])
 
     DATABASE_URL: str = "postgresql+asyncpg://up_user:up_password@localhost:5432/up_db"
     DATABASE_URL_SYNC: str = "postgresql+psycopg2://up_user:up_password@localhost:5432/up_db"
@@ -38,6 +39,16 @@ class Settings(BaseSettings):
 
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_PER_MINUTE: int = 120
+
+    EMAIL_PROVIDER: str = "console"
+    EMAIL_FROM: str = "no-reply@up.app"
+    FRONTEND_URL: str = "http://localhost:3000"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_USE_TLS: bool = True
+    PASSWORD_RESET_TOKEN_TTL_MINUTES: int = 30
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
