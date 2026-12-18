@@ -66,3 +66,9 @@ class WorkoutValidationFailed(APIError):
     status_code = 422
     code = "WORKOUT_VALIDATION_FAILED"
     message = "The submitted workout could not be verified."
+
+
+class InvalidResetTokenError(APIError):
+    status_code = 400
+    code = "INVALID_RESET_TOKEN"
+    message = "This password reset link is invalid or has expired."

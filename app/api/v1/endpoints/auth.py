@@ -3,12 +3,14 @@ from fastapi import APIRouter, status
 from app.api.deps import DbSession
 from app.core.response import success_response
 from app.schemas.auth import (
+    ForgotPasswordRequest,
     LoginRequest,
     LogoutRequest,
     RefreshRequest,
     RegisterRequest,
+    ResetPasswordRequest,
 )
-from app.services import auth_service
+from app.services import auth_service, password_reset_service
 
 router = APIRouter()
 
@@ -35,3 +37,17 @@ async def refresh(payload: RefreshRequest, db: DbSession):
 async def logout(payload: LogoutRequest, db: DbSession):
     await auth_service.logout(db, payload)
     return success_response({"logged_out": True})
+
+
+@router.post("/password/forgot")
+async def forgot_password(payload: ForgotPasswordRequest, db: DbSession):
+    await password_reset_service.request_password_reset(db, payload)
+    return success_response(
+        {"message": "If an account exists for this email, a reset link has been sent."}
+    )
+
+
+@router.post("/password/reset")
+async def reset_password(payload: ResetPasswordRequest, db: DbSession):
+    await password_reset_service.confirm_password_reset(db, payload)
+    return success_response({"message": "Password has been reset."})
