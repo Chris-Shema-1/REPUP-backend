@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -11,6 +12,8 @@ from app.api.v1.router import api_v1_router
 from app.core.config import settings
 from app.core.exceptions import APIError
 from app.core.response import error_response
+
+logging.basicConfig(level=logging.INFO if settings.DEBUG else logging.WARNING)
 
 
 @asynccontextmanager
