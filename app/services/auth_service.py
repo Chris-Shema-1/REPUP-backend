@@ -1,4 +1,3 @@
-import hashlib
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -13,6 +12,7 @@ from app.core.security import (
     create_refresh_token,
     decode_token,
     hash_password,
+    hash_token,
     verify_password,
 )
 from app.models.notification import NotificationPreference
@@ -26,10 +26,6 @@ from app.schemas.auth import (
     TokenPair,
     UserPublic,
 )
-
-
-def _hash_token(token: str) -> str:
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def _normalize_email(email: str) -> str:
@@ -130,7 +126,7 @@ async def refresh_tokens(db: AsyncSession, payload: RefreshRequest) -> TokenPair
         select(RefreshToken).where(RefreshToken.jti == jti, RefreshToken.user_id == user_id)
     )
     record = stored.scalar_one_or_none()
-    token_hash = _hash_token(payload.refresh_token)
+    token_hash = hash_token(payload.refresh_token)
 
     if record is None or record.token_hash != token_hash:
         raise AuthenticationError("Refresh token not recognized.")
@@ -175,13 +171,23 @@ async def _issue_tokens(db: AsyncSession, user: User) -> TokenPair:
     record = RefreshToken(
         user_id=user.id,
         jti=jti,
-        token_hash=_hash_token(refresh_token),
+        token_hash=hash_token(refresh_token),
         expires_at=refresh_expires,
     )
     db.add(record)
 
+    profile_row = await db.execute(
+        select(UserProfile.display_name).where(UserProfile.user_id == user.id)
+    )
+    display_name = profile_row.scalar_one_or_none() or user.username
+
     return TokenPair(
-        user=UserPublic.model_validate(user),
+        user=UserPublic(
+            id=user.id,
+            email=user.email,
+            username=user.username,
+            display_name=display_name,
+        ),
         access_token=access_token,
         refresh_token=refresh_token,
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
