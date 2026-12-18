@@ -11,15 +11,16 @@ Last updated: 2026-12-18
 | Area | State |
 |---|---|
 | Framework + modular structure | Done |
-| Database schema + Alembic migration (21 tables) | Done |
+| Database schema + Alembic migration (22 tables) | Done |
 | JWT auth + Argon2 passwords + refresh-token rotation | Done |
-| 27 `/api/v1/*` endpoints across 10 modules | Done |
+| Password reset (FR-AUTH-03) + pluggable email sender | Done |
+| 29 `/api/v1/*` endpoints across 10 modules | Done |
 | Server-authoritative scoring engine | Done |
 | Weekly competition periods + tie-breaking | Done |
 | Daily activity + streak tracking | Done |
 | Idempotent workout submission | Done |
 | Seed script + Docker Compose | Done |
-| Unit + HTTP-layer tests (24 passing) | Done |
+| Unit + HTTP-layer tests (34 passing) | Done |
 | End-to-end against real Postgres | Done |
 
 ---
