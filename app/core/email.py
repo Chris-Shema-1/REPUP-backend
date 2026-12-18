@@ -29,7 +29,7 @@ class SmtpEmailSender(EmailSender):
         message["From"] = settings.EMAIL_FROM
         message["To"] = to
 
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as client:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as client:
             if settings.SMTP_USE_TLS:
                 client.starttls()
             if settings.SMTP_USERNAME and settings.SMTP_PASSWORD:

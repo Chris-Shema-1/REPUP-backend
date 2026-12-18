@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, update
@@ -10,9 +12,26 @@ from app.core.security import generate_opaque_token, hash_password, hash_token
 from app.models.user import PasswordResetToken, RefreshToken, User
 from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest
 
+logger = logging.getLogger("app.password_reset")
+
+_background_tasks: set[asyncio.Task] = set()
+
 
 def _normalize_email(email: str) -> str:
     return email.strip().lower()
+
+
+async def _deliver_reset_email(to: str, subject: str, body_text: str) -> None:
+    try:
+        await get_email_sender().send(to, subject, body_text)
+    except Exception:
+        logger.exception("Failed to send password reset email")
+
+
+def _dispatch_reset_email(to: str, subject: str, body_text: str) -> None:
+    task = asyncio.create_task(_deliver_reset_email(to, subject, body_text))
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
 
 
 async def request_password_reset(db: AsyncSession, payload: ForgotPasswordRequest) -> None:
@@ -40,7 +59,7 @@ async def request_password_reset(db: AsyncSession, payload: ForgotPasswordReques
     await db.commit()
 
     reset_link = f"{settings.FRONTEND_URL}/reset-password?token={raw_token}"
-    await get_email_sender().send(
+    _dispatch_reset_email(
         user.email,
         "Reset your UP password",
         f"Use this link to reset your password: {reset_link}",

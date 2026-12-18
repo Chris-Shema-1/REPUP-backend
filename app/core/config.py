@@ -1,6 +1,5 @@
 from functools import lru_cache
-from typing import List
-from typing_extensions import Annotated
+from typing import Annotated, List, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -40,7 +39,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_PER_MINUTE: int = 120
 
-    EMAIL_PROVIDER: str = "console"
+    EMAIL_PROVIDER: Literal["console", "smtp"] = "console"
     EMAIL_FROM: str = "no-reply@up.app"
     FRONTEND_URL: str = "http://localhost:3000"
     SMTP_HOST: str = ""
