@@ -1,4 +1,4 @@
-from app.models.user import User, RefreshToken
+from app.models.user import User, RefreshToken, PasswordResetToken
 from app.models.profile import UserProfile
 from app.models.exercise import Exercise
 from app.models.workout import Workout, WorkoutVerification
@@ -13,6 +13,7 @@ from app.models.idempotency import IdempotencyRecord
 __all__ = [
     "User",
     "RefreshToken",
+    "PasswordResetToken",
     "UserProfile",
     "Exercise",
     "Workout",
